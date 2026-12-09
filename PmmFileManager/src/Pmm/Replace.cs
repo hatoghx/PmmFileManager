@@ -145,7 +145,7 @@ public partial class MainWindow
             if (common.Length == 0) return null;
         }
 
-        if (!dirs.Contains(common, StringComparer.OrdinalIgnoreCase))
+        if (!dirs.All(dir => dir.Equals(common, StringComparison.OrdinalIgnoreCase) || dir.StartsWith(common + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
         {
             var separatorIndex = common.LastIndexOf(Path.DirectorySeparatorChar);
             common = separatorIndex < 0 ? "" : common[..separatorIndex];
@@ -187,8 +187,19 @@ public partial class MainWindow
             return;
         }
 
-        var clone = CloneProject(Project, CurrentCodePage);
-        var doc = EmmIO.EmmDocument.Parse(BuildEmmText());
+        PolygonMovieMaker clone;
+        EmmIO.EmmDocument doc;
+        try
+        {
+            clone = CloneProject(Project, CurrentCodePage);
+            doc = EmmIO.EmmDocument.Parse(BuildEmmText());
+        }
+        catch (Exception ex)
+        {
+            AddLog(ex.ToString());
+            await ShowMessage(Tr("フォルダ置換", "Replace Folder", "替换文件夹"), ex.Message);
+            return;
+        }
         var mmdExecutablePath = (RelinkMmdExecutablePathBox.Text ?? "").Trim();
         var bundledUserFileFolder = FindUserFileFolder(sourceRoot);
 
@@ -223,6 +234,19 @@ public partial class MainWindow
 
         foreach (var replacement in replacements) replacement.Target.Apply(replacement.Path);
 
+        var pathEncoding = EncodingFor(CurrentCodePage);
+        var tooLong = clone.Models.Select(x => x.Path)
+            .Concat(clone.Accessories.Select(x => x.Path))
+            .Concat([clone.BackGround.Audio ?? "", clone.BackGround.Video ?? "", clone.BackGround.Image ?? ""])
+            .FirstOrDefault(x => !string.IsNullOrEmpty(x) && pathEncoding.GetByteCount(x) > 255);
+        if (tooLong != null)
+        {
+            await ShowMessage(
+                Tr("置換を中止しました", "Replacement Cancelled", "已取消替换"),
+                Tr("置換後のパスが255バイトを超えます。変更は行われていません。", "A replaced path exceeds 255 bytes. No changes were made.", "替换后的路径超过255字节。未进行任何更改。") + "\n\n" + tooLong);
+            return;
+        }
+
         // 出力先は保存設定（前回位置／同階層）に従う。他のページと同じ管理施設を使うだけで、
         // このページ専用の出力フォルダピッカーは持たない。
         var suggested = Path.GetFileNameWithoutExtension(PmmPath);
@@ -233,8 +257,17 @@ public partial class MainWindow
         if (!outputPath.EndsWith(".pmm", StringComparison.OrdinalIgnoreCase)) outputPath += ".pmm";
         var emmOutputPath = Path.ChangeExtension(outputPath, ".emm");
 
-        WritePmm(outputPath, clone, CurrentCodePage, true);
-        doc.WriteFile(emmOutputPath, EncodingFor(CurrentCodePage));
+        try
+        {
+            WritePmm(outputPath, clone, CurrentCodePage, true);
+            doc.WriteFile(emmOutputPath, EncodingFor(CurrentCodePage));
+        }
+        catch (Exception ex)
+        {
+            AddLog(ex.ToString());
+            await ShowMessage(Tr("フォルダ置換", "Replace Folder", "替换文件夹"), ex.Message);
+            return;
+        }
 
         // 詳細な内訳はログへ。完了ダイアログは行き先が分かれば十分。
         AddLog($"Folder paths replaced: {sourceRoot} -> {destinationRoot} / {replacements.Count} -> {outputPath}");
@@ -267,7 +300,7 @@ public partial class MainWindow
         if (!Directory.Exists(sourceRoot)) return null;
         try
         {
-            return Directory.EnumerateDirectories(sourceRoot, "UserFile", SearchOption.AllDirectories)
+            return Directory.EnumerateDirectories(sourceRoot, "UserFile", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
                 .OrderBy(path => path.Count(c => c == Path.DirectorySeparatorChar))
                 .FirstOrDefault();
         }

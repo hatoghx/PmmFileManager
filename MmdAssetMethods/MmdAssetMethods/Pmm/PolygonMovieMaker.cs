@@ -258,7 +258,7 @@ public class PolygonMovieMaker : ICloneable
     /// <returns>複製</returns>
     public PolygonMovieMaker DeepCopy()
     {
-        var cloneModels = Models.Select(model => (Origin: model, Clone: model.DeepCopy(out var bm), BoneMap: bm));
+        var cloneModels = Models.Select(model => (Origin: model, Clone: model.DeepCopy(out var bm), BoneMap: bm)).ToList();
         var modelMap = cloneModels.ToDictionary(t => t.Origin, t => t.Clone);
         var boneMap = cloneModels.SelectMany(t => t.BoneMap).ToDictionary(t => t.Key, t => t.Value);
         var acsMap = Accessories.Select(acs => (Origin: acs, Clone: acs.DeepCopy(modelMap, boneMap))).ToDictionary(t => t.Origin, t => t.Clone);
@@ -286,6 +286,16 @@ public class PolygonMovieMaker : ICloneable
         foreach (var (o, c) in acsMap)
         {
             clone.Accessories.Add(c);
+        }
+
+        foreach (var model in clone.Models)
+        {
+            foreach (var state in model.ConfigFrames.SelectMany(frame => frame.OutsideParent.Values).Concat(model.CurrentConfig.OutsideParent.Values))
+            {
+                if (state.ParentModel is null or PmmGroundAsParent || !modelMap.TryGetValue(state.ParentModel, out var parentModel)) continue;
+                state.ParentModel = parentModel;
+                state.ParentBone = boneMap.GetOrDefault(state.ParentBone);
+            }
         }
 
         // Models/Accessories への追加で順序リストは追加順に並ぶだけなので、

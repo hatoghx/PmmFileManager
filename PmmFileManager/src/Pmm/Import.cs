@@ -58,7 +58,7 @@ public partial class MainWindow
     private async void SelectSceneSource(object? sender, RoutedEventArgs e)
     {
         var path = await PickOpen(Tr("移植元PMMを選択", "Select source PMM", "选择源PMM"), "*.pmm", "PMM Files");
-        if (path == null) return;
+        if (path == null || LoadingOverlay.IsVisible) return;
 
         await BeginLoadingAsync();
         try

@@ -90,7 +90,7 @@ public partial class MainWindow
     private void UpdateVmdExtractorState()
     {
         if (VmdExtractButton == null || VmdModelList == null) return;
-        var hasSelectedModel = VmdModelList.SelectedItems?.OfType<VmdModelRow>().Any() == true;
+        var hasSelectedModel = VmdModelList.SelectedItems?.OfType<VmdModelRow>().Any(x => x.SourceIndex >= 0) == true;
         VmdMotion.IsEnabled = hasSelectedModel;
         VmdMorph.IsEnabled = hasSelectedModel;
         var extractsModel = hasSelectedModel && (VmdMotion.IsChecked == true || VmdMorph.IsChecked == true);
@@ -108,7 +108,7 @@ public partial class MainWindow
             await ShowMessage(Tr("保存できません", "Cannot Save", "无法保存"), Tr("保存先フォルダが存在しません。", "The output folder does not exist.", "保存文件夹不存在。"));
             return;
         }
-        var selectedModels = VmdModelList.SelectedItems?.OfType<VmdModelRow>().ToArray() ?? [];
+        var selectedModels = VmdModelList.SelectedItems?.OfType<VmdModelRow>().Where(x => x.SourceIndex >= 0).ToArray() ?? [];
         var extractMotion = VmdMotion.IsChecked == true;
         var extractMorph = VmdMorph.IsChecked == true;
         var extractCamera = VmdCamera.IsChecked == true;

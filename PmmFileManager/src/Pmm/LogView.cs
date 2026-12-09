@@ -86,7 +86,7 @@ public partial class MainWindow
         {
             (Tr("名前", "Name", "名称"), "Pmm File Manager"),
             (Tr("作者", "Author", "作者"), "派戸"),
-            (Tr("バージョン", "Version", "版本"), "3.4.1")
+            (Tr("バージョン", "Version", "版本"), "3.4.2")
         };
         for (var i = 0; i < rows.Length; i++)
         {

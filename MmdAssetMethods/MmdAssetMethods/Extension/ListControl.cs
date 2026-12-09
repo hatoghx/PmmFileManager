@@ -50,9 +50,6 @@ namespace MmdAssetMethods.Extension
                 // 既にリストに存在する -> 削除してから挿入
                 // RemoveAt を使うことで確実に最初の出現を取り除く
                 list.RemoveAt(currentIndex);
-
-                // 削除した位置が挿入先より前だった場合、挿入先インデックスは 1 減る
-                if (currentIndex < index) index--;
             }
 
             // 再度安全クリップ（念のため）

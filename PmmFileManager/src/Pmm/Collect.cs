@@ -297,13 +297,8 @@ public partial class MainWindow
             {
                 var type = row.Index switch { 0 => "BGM", 1 => "BGV", _ => "BGI" };
                 var source = ResolvePrimary(row.Path, _input.PmmPath);
-                if (source == null)
-                {
-                    Add(type, row.Path, "", "Missing");
-                    continue;
-                }
-
-                var destination = CollectPrimary(source, "Media", row.Index, type);
+                var destination = source == null ? row.Path.Replace('/', '\\') : CollectPrimary(source, "Media", row.Index, type);
+                if (source == null) Add(type, row.Path, "", "Missing");
                 switch (row.Index)
                 {
                     case 0: _input.Project.BackGround.Audio = destination; break;

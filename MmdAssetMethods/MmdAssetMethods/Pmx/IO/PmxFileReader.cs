@@ -69,7 +69,7 @@ public static class PmxFileReader
     /// <param name="model">書込み対象インスタンス</param>
     public static void Read(string filePath, PmxModel model)
     {
-        using FileStream stream = new(filePath, FileMode.Open);
+        using FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         using BinaryReader reader = new(stream);
         Read(reader, model);
     }
@@ -99,7 +99,7 @@ public static class PmxFileReader
             AddDataToList(Model.Nodes, ReadNode);
             AddDataToList(Model.Bodies, ReadBody);
             AddDataToList(Model.Joints, ReadJoint);
-            if (Model.Header.Version >= 2.1)
+            if (Model.Header.Version >= 2.1f)
                 AddDataToList(Model.SoftBodies, ReadSoftBody);
 
             SolveRelations();
@@ -279,7 +279,7 @@ public static class PmxFileReader
         material.EnableSelfShadow = bitFlag.HasFlag(PmxMaterial.DrawFlag.SelfShadow);
         material.EnableEdge = bitFlag.HasFlag(PmxMaterial.DrawFlag.Edge);
         material.EnableVertexColor = bitFlag.HasFlag(PmxMaterial.DrawFlag.VertexColor);
-        material.Primitive = Model.Header.Version < 2.1 ? PmxMaterial.PrimitiveType.Tri
+        material.Primitive = Model.Header.Version < 2.1f ? PmxMaterial.PrimitiveType.Tri
                            : bitFlag.HasFlag(PmxMaterial.DrawFlag.Point) ? PmxMaterial.PrimitiveType.Point
                            : bitFlag.HasFlag(PmxMaterial.DrawFlag.Line) ? PmxMaterial.PrimitiveType.Line
                            : PmxMaterial.PrimitiveType.Tri;
@@ -519,7 +519,7 @@ public static class PmxFileReader
             Name = Encoder.Read(reader),
             NameEn = Encoder.Read(reader),
 
-            RelationBone = Model.Bones[bid.Read(reader)],
+            RelationBone = ElementAtOrNull(Model.Bones, bid.Read(reader)),
 
             Group = reader.ReadByte(),
             NonCollisionFlag = reader.ReadUInt16(),
@@ -540,6 +540,8 @@ public static class PmxFileReader
         };
     }
 
+    private static T? ElementAtOrNull<T>(IList<T> list, int index) where T : class => index >= 0 && index < list.Count ? list[index] : null;
+
     private static PmxJoint ReadJoint(BinaryReader reader)
     {
         var bid = new Indexer(Model.Header.SizeOfBodyIndex, false);
@@ -549,8 +551,8 @@ public static class PmxFileReader
             Name = Encoder.Read(reader),
             NameEn = Encoder.Read(reader),
             Type = (PmxJoint.JointType)reader.ReadByte(),
-            RelationBodyA = Model.Bodies[bid.Read(reader)],
-            RelationBodyB = Model.Bodies[bid.Read(reader)],
+            RelationBodyA = ElementAtOrNull(Model.Bodies, bid.Read(reader)),
+            RelationBodyB = ElementAtOrNull(Model.Bodies, bid.Read(reader)),
             Position = reader.ReadVector3(),
             Rotation = reader.ReadVector3(),
             MovingLowerLimit = reader.ReadVector3(),

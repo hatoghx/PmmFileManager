@@ -54,7 +54,7 @@ public static class PmmFileReader
     {
         try
         {
-            using FileStream file = new(filePath, FileMode.Open);
+            using FileStream file = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             using BinaryReader reader = new(file, encoding);
             Read(reader, pmm, encoding);
         }

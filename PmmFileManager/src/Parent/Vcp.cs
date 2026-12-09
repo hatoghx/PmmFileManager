@@ -40,7 +40,10 @@ public partial class MainWindow
         var reference = "idx"; var section = "";
         var idx = new Dictionary<int, (int Model, int Bone)>();
         var names = new Dictionary<int, (string? Model, string? Bone)>();
-        foreach (var raw in File.ReadAllLines(path, Encoding.UTF8))
+        string[] fileLines;
+        try { fileLines = File.ReadAllLines(path, Encoding.UTF8); }
+        catch (Exception ex) { AddLog(ex.ToString()); await ShowMessage(Tr("VCP読込エラー", "VCP Load Error", "VCP加载错误"), ex.Message); return; }
+        foreach (var raw in fileLines)
         {
             var line = raw.Trim();
             if (line.StartsWith('[') && line.EndsWith(']')) { section = line[1..^1].Trim().ToLowerInvariant(); continue; }
@@ -76,7 +79,8 @@ public partial class MainWindow
     private async void SaveVcp(object? sender, RoutedEventArgs e)
     {
         RefreshVcpText(); var path = await PickSave(Tr("VCPファイルを保存", "Save VCP file", "保存VCP文件"), "vcp", "*.vcp", "VCP Files", "camera"); if (path == null) return;
-        File.WriteAllText(path, VcpPreview.Text ?? "", new UTF8Encoding(false)); AddLog($"VCP saved: {path}");
+        try { File.WriteAllText(path, VcpPreview.Text ?? "", new UTF8Encoding(false)); AddLog($"VCP saved: {path}"); }
+        catch (Exception ex) { AddLog(ex.ToString()); await ShowMessage(Tr("VCP保存エラー", "VCP Save Error", "VCP保存错误"), ex.Message); }
     }
 
     /// <summary>

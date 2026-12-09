@@ -99,7 +99,10 @@ public partial class MainWindow
         var path = await PickOpen(Tr("VMPファイルを選択", "Select a VMP file", "选择VMP文件"), "*.vmp", "VMP Files"); if (path == null) return;
         var reference = "idx"; var type = ""; var frameNo = -1;
         var idx = new Dictionary<int, VmpFrameData>(); var names = new Dictionary<int, VmpFrameData>();
-        foreach (var raw in File.ReadAllLines(path, Encoding.UTF8))
+        string[] fileLines;
+        try { fileLines = File.ReadAllLines(path, Encoding.UTF8); }
+        catch (Exception ex) { AddLog(ex.ToString()); await ShowMessage(Tr("VMP読込エラー", "VMP Load Error", "VMP加载错误"), ex.Message); return; }
+        foreach (var raw in fileLines)
         {
             var line = raw.Trim();
             if (line.StartsWith('[') && line.EndsWith(']'))
@@ -148,7 +151,9 @@ public partial class MainWindow
     private async void SaveVmp(object? sender, RoutedEventArgs e)
     {
         SyncVmpRows(); RefreshVmpText(); var path = await PickSave(Tr("VMPファイルを保存", "Save VMP file", "保存VMP文件"), "vmp", "*.vmp", "VMP Files", "parent");
-        if (path != null) { File.WriteAllText(path, VmpPreview.Text ?? "", new UTF8Encoding(false)); AddLog($"VMP saved: {path}"); }
+        if (path == null) return;
+        try { File.WriteAllText(path, VmpPreview.Text ?? "", new UTF8Encoding(false)); AddLog($"VMP saved: {path}"); }
+        catch (Exception ex) { AddLog(ex.ToString()); await ShowMessage(Tr("VMP保存エラー", "VMP Save Error", "VMP保存错误"), ex.Message); }
     }
 
     /// <summary>

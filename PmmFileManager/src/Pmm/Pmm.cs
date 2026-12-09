@@ -82,12 +82,23 @@ public partial class MainWindow
 
     private static void WritePmm(string path, PolygonMovieMaker pmm, int code, bool truncateOverlongText)
     {
-        PmmEncoding.Write(path, pmm, code, truncateOverlongText);
+        var temporaryPath = path + ".tmp";
+        try
+        {
+            PmmEncoding.Write(temporaryPath, pmm, code, truncateOverlongText);
+            File.Move(temporaryPath, path, true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+        }
     }
 
     internal async Task LoadPmmAsync(string path)
     {
+        if (LoadingOverlay.IsVisible) return;
         await BeginLoadingAsync();
+        var replaced = false;
         try
         {
             Progress.Value = 20;
@@ -99,12 +110,13 @@ public partial class MainWindow
                 return loadedProject;
             });
             Project = project;
+            replaced = true;
             ClearEditHistory();
             ResetItemOrigins(project);
             ResetSourcePathChecks();
             CaptureValidationSource();
             PmmPath = Path.GetFullPath(path);
-            Title = $"[{PmmPath}] - Pmm File Manager 3.4.1";
+            Title = $"[{PmmPath}] - Pmm File Manager 3.4.2";
             Models.Clear(); Accessories.Clear(); Media.Clear(); ResetCollectRows();
 
             var modelOrder = Enumerable.Range(0, project.Models.Count)
@@ -154,11 +166,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Project = null;
-            _itemOrigins.Clear();
-            ResetSourcePathChecks();
-            ClearValidationSource();
-            ClearVmdProject();
+            if (replaced) FileNew(null, new RoutedEventArgs());
             AddLog($"PMM load failed: {path}");
             AddLog(ex.ToString());
             await ShowMessage(Tr("PMM読込エラー", "PMM Load Error", "PMM加载错误"), ex.Message);
@@ -196,7 +204,7 @@ public partial class MainWindow
         PmmPath = "";
         EmmPath = "";
         _emmSourceText = "";
-        Title = "Pmm File Manager 3.4.1";
+        Title = "Pmm File Manager 3.4.2";
 
         ModelList.SelectedIndex = -1;
         OperationList.SelectedIndex = -1;
@@ -264,7 +272,9 @@ public partial class MainWindow
             return;
         }
         var path = await PickSave(Tr("PMMファイルを保存", "Save PMM file", "保存PMM文件"), "pmm", "*.pmm", "PMM Files", suggested, _saveSameFolder ? Path.GetDirectoryName(PmmPath) : null);
-        if (path == null || !await SavePmmAsAsync(path)) return;
+        if (path == null) return;
+        if (!path.EndsWith(".pmm", StringComparison.OrdinalIgnoreCase)) path += ".pmm";
+        if (!await SavePmmAsAsync(path)) return;
         var saveEmm = !string.IsNullOrEmpty(EmmPath) && _emmSections.Count > 0;
         if (saveEmm && !await SaveMatchingEmm(path)) return;
         await ShowCombinedComplete(saveEmm);
@@ -514,7 +524,7 @@ public partial class MainWindow
     {
         if (PmmTabs.SelectedIndex == 3) { ReplaceEmm(sender, e); return; }
         var from = SearchText.Text ?? ""; if (from.Length == 0) return;
-        foreach (var row in SelectedRows().OfType<PathRow>()) row.Path = row.Path.Replace(from, ReplaceText.Text ?? "", StringComparison.Ordinal);
+        foreach (var row in SelectedRows().OfType<PathRow>()) row.Path = row.Path.Replace(from, ReplaceText.Text ?? "", StringComparison.OrdinalIgnoreCase);
         UpdatePathChecks();
     }
 

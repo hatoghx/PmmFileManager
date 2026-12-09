@@ -39,6 +39,7 @@ public partial class MainWindow
     private static readonly (string Text, int Code)[] CodePages = [("日本語 (932)",932),("简体中文 (936)",936),("한국어 (949)",949),("繁體中文 (950)",950),("English (1252)",1252)];
     private FileSystemWatcher? _configWatcher;
     private bool _writingConfig;
+    private bool _configReadFailed;
     private int _configReloadVersion;
     private bool _presetSaveEnabled;
     private bool _saveSameFolder = true;
@@ -61,6 +62,7 @@ public partial class MainWindow
         Directory.CreateDirectory(SettingsDirectory);
         BuildCodePageMenu();
         var data = ReadConfig();
+        if (force && _configReadFailed) return;
         var collect = data.GetValueOrDefault("collect") ?? [];
         var relink = data.GetValueOrDefault("relink") ?? [];
         var vmd = data.GetValueOrDefault("vmd") ?? [];
@@ -116,6 +118,7 @@ public partial class MainWindow
     private Dictionary<string, Dictionary<string, string>> ReadConfig()
     {
         var result = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        _configReadFailed = false;
         if (!File.Exists(ConfigPath)) return result;
         try
         {
@@ -141,8 +144,9 @@ public partial class MainWindow
                 result[section.Name] = values;
             }
         }
-        catch (JsonException) { }
-        catch (IOException) { }
+        catch (JsonException) { _configReadFailed = true; }
+        catch (IOException) { _configReadFailed = true; }
+        catch (UnauthorizedAccessException) { _configReadFailed = true; }
         return result;
     }
 
@@ -177,7 +181,6 @@ public partial class MainWindow
 
     private void SaveSettings()
     {
-        Directory.CreateDirectory(SettingsDirectory);
         _presetSaveEnabled = PresetSaveEnabled.IsChecked == true;
         _saveSameFolder = SaveSameFolder.IsChecked == true;
         _removeRedundantKeys = RemoveRedundantKeys.IsChecked == true;
@@ -189,6 +192,7 @@ public partial class MainWindow
         _writingConfig = true;
         try
         {
+            Directory.CreateDirectory(SettingsDirectory);
             using var stream = new FileStream(ConfigPath, FileMode.Create, FileAccess.Write, FileShare.Read);
             using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) });
             writer.WriteStartObject();
@@ -223,6 +227,8 @@ public partial class MainWindow
             writer.WriteEndObject();
             writer.Flush();
         }
+        catch (IOException ex) { AddLog(ex.ToString()); }
+        catch (UnauthorizedAccessException ex) { AddLog(ex.ToString()); }
         finally { _writingConfig = false; }
     }
     private void LanguageMenuClick(object? sender, RoutedEventArgs e)

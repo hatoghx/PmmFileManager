@@ -70,6 +70,7 @@ public class PmmAccessory
     {
         _name = this._name.DeepCopy(),
         _path = this._path.DeepCopy(),
+        EnableAlphaBlend = EnableAlphaBlend,
         Frames = Frames.Select(f => f.DeepCopy(modelMap.GetOrDefault(f.ParentModel), boneMap.GetOrDefault(f.ParentBone))).ToList(),
         Current = Current.DeepCopy(modelMap.GetOrDefault(Current.ParentModel), boneMap.GetOrDefault(Current.ParentBone))
     };

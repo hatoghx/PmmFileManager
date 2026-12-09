@@ -14,7 +14,7 @@ public static class VmdFileReader
     /// <param name="vmd">データ書込み先 VMD</param>
     public static void Read(string filePath, VocaloidMotionData vmd)
     {
-        using FileStream stream = new(filePath, FileMode.Open);
+        using FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         using BinaryReader reader = new(stream, Encoding.ShiftJIS);
         Read(reader, vmd);
     }

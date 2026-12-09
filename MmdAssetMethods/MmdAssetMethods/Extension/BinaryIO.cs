@@ -255,7 +255,9 @@ internal static class BinaryWrite
         }
 
         //書き込み用配列に文字列を転写
-        EncodeAndTruncate(value, encoding, length - 1).Append((byte)0).ToArray().CopyTo(bytesToWrite, 0);
+        var encoded = EncodeAndTruncate(value, encoding, length);
+        encoded.CopyTo(bytesToWrite, 0);
+        if (encoded.Length < length) bytesToWrite[encoded.Length] = 0;
 
         writer.Write(bytesToWrite);
     }
@@ -266,7 +268,10 @@ internal static class BinaryWrite
             throw new ArgumentOutOfRangeException(nameof(maxByteCount));
 
         var encodedBytes = encoding.GetBytes(value);
-        return encodedBytes.Length <= maxByteCount ? encodedBytes : encodedBytes[..maxByteCount];
+        if (encodedBytes.Length <= maxByteCount) return encodedBytes;
+        var charCount = value.Length;
+        while (charCount > 0 && encoding.GetByteCount(value[..charCount]) > maxByteCount) charCount--;
+        return encoding.GetBytes(value[..charCount]);
     }
 
     /// <summary>

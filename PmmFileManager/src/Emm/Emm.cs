@@ -168,7 +168,11 @@ public partial class MainWindow
         {
             LoadEmmText(File.ReadAllText(path, EncodingFor(CurrentCodePage)), path);
         }
-        catch (Exception ex) { AddLog(ex.ToString()); }
+        catch (Exception ex)
+        {
+            EmmPath = ""; _emmSourceText = ""; _emmSections.Clear(); EmmTabsData.Clear(); _emmPmdObjects.Clear(); _emmAcsObjects.Clear(); ApplyEmmObjectKeys();
+            AddLog(ex.ToString());
+        }
     }
 
     private void LoadEmmText(string text, string path)
@@ -262,11 +266,20 @@ private async Task<bool> SaveMatchingEmm(string pmmOutput)
             if (!path.EndsWith(".emm", StringComparison.OrdinalIgnoreCase)) path += ".emm";
             File.WriteAllText(path, BuildEmmText(), EncodingFor(CurrentCodePage));
             EmmPath = Path.GetFullPath(path);
-            for (var i = 0; i < Math.Min(Models.Count, _emmPmdObjects.Count); i++) _emmPmdObjects[i] = (_emmPmdObjects[i].Key, Models[i].Path.Replace('/', (char)92));
-            for (var i = 0; i < Math.Min(Accessories.Count, _emmAcsObjects.Count); i++) _emmAcsObjects[i] = (_emmAcsObjects[i].Key, Accessories[i].Path.Replace('/', (char)92));
+            UpdateEmmObjectPaths(_emmPmdObjects, Models);
+            UpdateEmmObjectPaths(_emmAcsObjects, Accessories);
             UpdatePathChecks(); AddLog($"EMM saved: {path}"); return true;
         }
         catch (Exception ex) { AddLog(ex.ToString()); await ShowMessage(Tr("EMM保存エラー", "EMM Save Error", "EMM保存错误"), ex.Message); return false; }
+    }
+
+    private static void UpdateEmmObjectPaths(List<(string Key, string Path)> objects, IEnumerable<PathRow> rows)
+    {
+        var paths = rows.Where(x => !string.IsNullOrEmpty(x.EmmKey))
+            .GroupBy(x => x.EmmKey, StringComparer.Ordinal)
+            .ToDictionary(x => x.Key, x => x.First().Path.Replace('/', (char)92), StringComparer.Ordinal);
+        for (var i = 0; i < objects.Count; i++)
+            if (paths.TryGetValue(objects[i].Key, out var path)) objects[i] = (objects[i].Key, path);
     }
 
     private ListBox CurrentEmmList() => EmmRowsList;
@@ -293,7 +306,7 @@ private async Task<bool> SaveMatchingEmm(string pmmOutput)
     private void ReplaceEmm(object? sender, RoutedEventArgs e)
     {
         var from = SearchText.Text ?? ""; if (from.Length == 0) return;
-        foreach (var row in SelectedEmmRows()) row.Value = row.Value.Replace(from, ReplaceText.Text ?? "", StringComparison.Ordinal);
+        foreach (var row in SelectedEmmRows()) row.Value = row.Value.Replace(from, ReplaceText.Text ?? "", StringComparison.OrdinalIgnoreCase);
         UpdatePathChecks();
     }
 
