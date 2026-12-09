@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!-- ビルド生成物（bin/obj）はプロジェクト内で完結させ、.build 配下にまとめる。
+         %TEMP% へのリダイレクトは廃止（Claudeのスクラッチパッドと隣接し紛らわしいため）。 -->
+    <BaseOutputPath>$(MSBuildThisFileDirectory).build\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).build\obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,26 @@
+{
+  "collect": {
+    "mmd_executable_path": "C:\\MMD\\MikuMikuDance_v932x64\\MikuMikuDance.exe",
+    "output_folder_path": "",
+    "overwrite_existing": false,
+    "collapse_redundant_folders": true,
+    "collect_pmd": false
+  },
+  "relink": {
+    "mmd_executable_path": "C:\\MMD\\MikuMikuDance_v932x64\\MikuMikuDance.exe"
+  },
+  "vmd": {
+    "output_folder_path": ""
+  },
+  "settings": {
+    "code_page": 932,
+    "app_lang": "ja",
+    "highlight_style": "default",
+    "preset_save_enabled": false,
+    "save_same_folder": true,
+    "remove_redundant_keys": false,
+    "repair_overflow": false,
+    "disable_physics": false,
+    "save_preset": "[projectName]_[dateMonth][dateDay][timeHour][timeMins][timeSecs]"
+  }
+}

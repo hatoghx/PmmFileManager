@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AvaloniaNameGeneratorIsEnabled>false</AvaloniaNameGeneratorIsEnabled>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>src\img\Icon.ico</ApplicationIcon>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>partial</TrimMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Avalonia.Controls" />
+    <TrimmerRootAssembly Include="Avalonia.Base" />
+    <TrimmerRootAssembly Include="Avalonia.Markup.Xaml" />
+    <!-- TabItem など、このアプリが独自スタイルを持たずパッケージの ControlTheme に
+         そのまま依存しているコントロールがある。ここを root しないとトリミングで
+         リソース辞書のキー(例: TabItem のフォントサイズ)だけが消え、
+         既定サイズへフォールバックして見た目が壊れる。 -->
+    <TrimmerRootAssembly Include="Avalonia.Themes.Fluent" />
+    <TrimmerRootAssembly Include="MmdAssetMethods" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="MmdAssetMethods">
+      <HintPath>src\lib\MmdAssetMethods.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="src\Settings\config.json" CopyToOutputDirectory="PreserveNewest" TargetPath="src\Settings\config.json" />
+    <Content Include="LICENSE" CopyToOutputDirectory="PreserveNewest" TargetPath="LICENSE" />
+    <Content Include="LICENSES\THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" TargetPath="LICENSES\THIRD_PARTY_NOTICES.md" />
+    <EmbeddedResource Include="src\img\*.*" LogicalName="PmmFileManager.img.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

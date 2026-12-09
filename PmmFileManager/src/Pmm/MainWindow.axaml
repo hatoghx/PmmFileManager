@@ -1,0 +1,433 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:PmmFileManager" x:Class="PmmFileManager.MainWindow" Title="Pmm File Manager 3.4.1" Width="1000" Height="700" MinWidth="900" MinHeight="620" Background="#202020" Foreground="#FFFFFF" FontFamily="Segoe UI,Yu Gothic UI,Microsoft YaHei UI" FontSize="13" KeyDown="WindowKeyDown">
+ <Window.Styles>
+  <Style Selector="Button"><Setter Property="MinHeight" Value="32"/><Setter Property="MinWidth" Value="0"/><Setter Property="Padding" Value="16,0"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Background" Value="#323232"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#454545"/><Setter Property="BorderThickness" Value="1"/></Style>
+  <Style Selector="Button:pointerover"><Setter Property="Background" Value="#344153"/><Setter Property="BorderBrush" Value="#5A5A5A"/></Style>
+  <Style Selector="Button.primary"><Setter Property="Background" Value="#215F82"/><Setter Property="BorderBrush" Value="#327CA5"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="Button.primary:pointerover"><Setter Property="Background" Value="#286E95"/><Setter Property="BorderBrush" Value="#4394BD"/></Style>
+  <Style Selector="Button.main"><Setter Property="Height" Value="34"/></Style>
+  <Style Selector="Button.control"><Setter Property="Height" Value="32"/></Style>
+  <Style Selector="Button.emm"><Setter Property="Height" Value="38"/></Style>
+  <Style Selector="Button.folder"><Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="4,3"/></Style>
+  <!-- 選択中/ホバーは白い塗りのピルで示す。左バーやopacity差ではなく背景そのものが担う。
+       既定の Button (Fluent) テーマは :pointerover をテンプレート内部の専用リソースで塗るため、
+       外側の Style で Background を上書きしても反映されない。テンプレートを自前の
+       Border+ContentPresenter に差し替え、Background/Foreground を完全に Style 側の制御下に置く。 -->
+  <Style Selector="Button.nav"><Setter Property="Height" Value="40"/><Setter Property="Margin" Value="5,0,5,0"/><Setter Property="Padding" Value="0"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#C7C7C7"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template">
+    <ControlTemplate>
+     <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+      <ContentPresenter Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+     </Border>
+    </ControlTemplate>
+   </Setter>
+  </Style>
+  <!-- 白反転は「選択」だけの表現。ホバーは従来通りの淡い背景変化に留める (リファレンス .nav-item:hover)。 -->
+  <Style Selector="Button.nav:pointerover"><Setter Property="Background" Value="#2D2D2D"/><Setter Property="Foreground" Value="#FFFFFF"/></Style>
+  <Style Selector="Button.nav.active"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#151A2D"/><Setter Property="BorderThickness" Value="0"/></Style>
+  <Style Selector="Button.nav.active:pointerover"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#151A2D"/><Setter Property="BorderThickness" Value="0"/></Style>
+  <Style Selector="Border.collapsed Button.nav"><Setter Property="CornerRadius" Value="12"/></Style>
+  <Style Selector="Button.nav PathIcon.navIcon"><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Opacity" Value="0.7"/></Style>
+  <Style Selector="Button.nav:pointerover PathIcon.navIcon"><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Opacity" Value="0.88"/></Style>
+  <Style Selector="Button.nav.active PathIcon.navIcon"><Setter Property="Foreground" Value="#151A2D"/><Setter Property="Opacity" Value="1"/></Style>
+  <Style Selector="Button.nav.active:pointerover PathIcon.navIcon"><Setter Property="Foreground" Value="#151A2D"/><Setter Property="Opacity" Value="1"/></Style>
+  <Style Selector="TextBox"><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="11,8"/><Setter Property="Background" Value="#292929"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#454545"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="0"/></Style>
+  <Style Selector="TextBox:focus"><Setter Property="BorderBrush" Value="#60CDFF"/></Style>
+  <Style Selector="ComboBox"><Setter Property="MinHeight" Value="32"/><Setter Property="Background" Value="#292929"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#454545"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="0"/></Style>
+  <Style Selector="Border.surface"><Setter Property="Background" Value="#2B2B2B"/><Setter Property="BorderBrush" Value="#3A3A3A"/><Setter Property="BorderThickness" Value="1"/></Style>
+  <Style Selector="Border.panel"><Setter Property="Background" Value="#2B2B2B"/><Setter Property="BorderBrush" Value="#3A3A3A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="0"/></Style>
+  <Style Selector="TextBlock.pageTitle"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#FFFFFF"/></Style>
+  <Style Selector="TextBlock.caption"><Setter Property="Foreground" Value="#9D9D9D"/><Setter Property="FontSize" Value="12"/></Style>
+  <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <!-- ID 列のセル。全テーブル共通で 白 / 標準ウェイト / 中央揃え。列幅は 60 に統一。 -->
+  <Style Selector="TextBlock.idCell"><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <!-- ID 列の見出し。idCell と対にして中央揃え/標準ウェイトを共通化する。
+       各テーブルで個別に書いていた頃は指定漏れが起きていたため、必ずこのクラスを使う。 -->
+  <Style Selector="TextBlock.idHeader"><Setter Property="FontWeight" Value="Normal"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style Selector="TextBlock.section"><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,16,0,10"/></Style>
+  <Style Selector="Menu"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="MinHeight" Value="0"/><Setter Property="VerticalAlignment" Value="Stretch"/></Style>
+  <!-- メニューバー項目とドロップダウン項目の高さを明示的に揃える。
+       未指定だと Fluent テーマの既定でトップレベル 32 / サブ項目 29 に割れるため。
+       Height を 28 に固定すると Fluent 既定の縦パディング (上下計 17 相当) が残ったままになり、
+       文字の描画枠が行高より狭くなって g / y のディセンダが下で切れる。縦パディングを詰めて回避する。 -->
+  <Style Selector="MenuItem"><Setter Property="Height" Value="25"/><Setter Property="Padding" Value="11,2"/></Style>
+  <Style Selector="MenuItem:pointerover"><Setter Property="Background" Value="#323232"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="MenuItem:open"><Setter Property="Background" Value="#2D2D2D"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="MenuItem:open:pointerover"><Setter Property="Background" Value="#2D2D2D"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
+  <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="4,0"/><Setter Property="Background" Value="#2B2B2B"/><Setter Property="BorderBrush" Value="#5A5A5A"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+  <Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style>
+  <Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#60CDFF"/><Setter Property="BorderThickness" Value="4,0,0,0"/></Style>
+  <Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#60CDFF"/><Setter Property="BorderThickness" Value="4,0,0,0"/></Style>
+  <Style Selector="ListBox.alignedTable"><Setter Property="FontSize" Value="13"/></Style>
+  <Style Selector="ListBox.rowStd ListBoxItem"><Setter Property="Height" Value="35"/></Style>
+  <Style Selector="ListBox.rowVal ListBoxItem"><Setter Property="Height" Value="22"/></Style>
+  <Style Selector="ListBox.rowChk ListBoxItem"><Setter Property="Height" Value="40"/></Style>
+  <Style Selector="ListBox.alignedTable ListBoxItem"><Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+  <Style Selector="ListBox.alignedTable ListBoxItem:selected"><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+  <Style Selector="ListBox.alignedTable ListBoxItem:selected:pointerover"><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+  <Style Selector="ListBox.validationModels ListBoxItem"><Setter Property="Height" Value="35"/><Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="12,0"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="ListBox.validationModels ListBoxItem:selected"><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+  <Style Selector="ListBox.validationModels ListBoxItem:selected:pointerover"><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+  <!-- テーブルのセルは区切線だけを描く。行の背景 (通常/警告色/ホバー/選択) は
+       ListBoxItem 側で 1 回だけ塗る。セルに不透明な背景を塗ると選択色が隠れるため。 -->
+  <Style Selector="Border.pathPmm"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Border.pathEmm"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Border.cellA"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="#5A5A5A"/><Setter Property="BorderThickness" Value="0,0,1,0"/></Style>
+  <Style Selector="Border.cellB"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="#5A5A5A"/><Setter Property="BorderThickness" Value="0,0,1,0"/></Style>
+  <Style Selector="TextBox.cellB"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="#5A5A5A"/><Setter Property="BorderThickness" Value="0,0,1,0"/><Setter Property="FontSize" Value="13"/></Style>
+  <Style Selector=".highlightInverse TextBox.highlightCell"><Setter Property="SelectionBrush" Value="#F2F2F2"/><Setter Property="SelectionForegroundBrush" Value="#000000"/></Style>
+  <Style Selector=".highlightYellow TextBox.highlightCell"><Setter Property="SelectionBrush" Value="#FFD600"/><Setter Property="SelectionForegroundBrush" Value="#000000"/></Style>
+  <Style Selector="ComboBox.cellB"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="#5A5A5A"/><Setter Property="BorderThickness" Value="1,0,1,0"/><Setter Property="Margin" Value="-1,0,-1,0"/><Setter Property="CornerRadius" Value="0"/><Setter Property="FontSize" Value="13"/></Style>
+  <Style Selector="ListBoxItem:selected TextBox.cellB"><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="ListBoxItem:selected ComboBox.cellB"><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="Grid.tableHeader"><Setter Property="Background" Value="#343434"/><Setter Property="Height" Value="14"/></Style>
+  <Style Selector="Thumb.columnGrip"><Setter Property="Width" Value="7"/><Setter Property="Margin" Value="-4,0,0,0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Cursor" Value="SizeWestEast"/><Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}"/></ControlTemplate></Setter></Style>
+  <Style Selector="Thumb.columnGrip:pointerover"><Setter Property="Background" Value="#60CDFF"/></Style>
+  <Style Selector="Grid.tableHeader TextBlock"><Setter Property="FontSize" Value="10"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="Padding" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  
+  
+  <Style Selector="ComboBoxItem:selected"><Setter Property="Background" Value="#3A3A3A"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="ComboBoxItem:selected:pointerover"><Setter Property="Background" Value="#3A3A3A"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="Button.navToggle"><Setter Property="Height" Value="40"/><Setter Property="MinHeight" Value="40"/><Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="5,0,5,0"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="0"/></Style>
+  <Style Selector="Button.navToggle:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style>
+  <!-- ハンバーガー3本線 ⇔ ✕ の変形。渡された btn07 の CSS keyframes を移植。
+       16x16 の箱に高さ2の帯を上/中央/下揃えで置くと、上下帯の中心から中央帯の中心までは 7px。
+       RenderTransform には既定のアニメータが登録されておらず Style.Animations では直接動かせないため
+       (実機で "No animator registered for the property RenderTransform" で起動時クラッシュを確認済み)、
+       TranslateTransform.Y / RotateTransform.Angle という Double プロパティを、
+       MainWindow.axaml.cs の PlayToggleBarAnimation() から command的に KeyFrame アニメーションで動かす。
+       中央帯の opacity フェード (Double) は Transitions で動く。ただし遅延が開閉で非対称
+       (閉じる時だけ 0.25s 遅延、開く時は遅延なし) なので、Transitions 自体は MainWindow.axaml.cs
+       の ToggleSidebar 側で毎回差し替える。ここでは初期値 (Opacity=1) だけ持たせる。 -->
+  <!-- 角を丸めない分だけ帯の端が伸びて見えるので、幅を 1px 詰めて従来の見た目の長さに合わせる。 -->
+  <Style Selector="Border.toggleBar"><Setter Property="Height" Value="2"/><Setter Property="Width" Value="20"/><Setter Property="CornerRadius" Value="0"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="RenderTransformOrigin" Value="50%,50%"/></Style>
+  <Style Selector="Grid.open Border.toggleBar2"><Setter Property="Opacity" Value="0"/></Style>
+  <!-- グループの区切りは常時表示の細線1本だけ。番号ラベルや箱は持たせない。 -->
+  <!-- 上下マージンを等値にする。ボタンの上下マージンも 0,1 で対称なので、線は隣接ボタンの中間に来る。 -->
+  <Style Selector="Border.navGroupSeparator"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="#3A3A3A"/><Setter Property="Margin" Value="0"/></Style>
+  <Style Selector="TextBlock.navLabel"><Setter Property="Opacity" Value="1"/></Style>
+  <!-- サイドバーのグループ見出し。折りたたみ時は ToggleSidebar で Opacity を 0 にする。 -->
+  <Style Selector="ProgressBar"><Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/><Setter Property="CornerRadius" Value="0"/></Style>
+  <Style Selector="ProgressBar /template/ Border#ProgressBarRoot"><Setter Property="Height" Value="NaN"/><Setter Property="MinHeight" Value="0"/><Setter Property="VerticalAlignment" Value="Stretch"/><Setter Property="CornerRadius" Value="0"/></Style>
+  <Style Selector="ProgressBar /template/ Border#PART_Indicator"><Setter Property="VerticalAlignment" Value="Stretch"/><Setter Property="CornerRadius" Value="0"/></Style>
+ </Window.Styles>
+ <Grid RowDefinitions="Auto,*">
+  <Border Background="#202020" BorderBrush="#3A3A3A" BorderThickness="0,0,0,1">
+   <Grid ColumnDefinitions="Auto,*,400" Margin="0">
+    <Menu VerticalAlignment="Stretch" HorizontalAlignment="Left" Margin="0" Padding="0">
+     <MenuItem Header="ファイル">
+      <MenuItem Header="新規" Click="FileNew"/>
+      <Separator/>
+      <MenuItem Header="インポート">
+       <MenuItem Header="Project File (.pmm)" Click="FileOpen"/>
+       <MenuItem Header="VMD Model Parent (.vmp)" Click="LoadVmp"/>
+       <MenuItem Header="VMD Camera Parent (.vcp)" Click="LoadVcp"/>
+      </MenuItem>
+      <MenuItem Header="エクスポート">
+       <MenuItem Header="Project File (.pmm)" Click="SavePmm"/>
+       <MenuItem Header="VMD Model Parent (.vmp)" Click="SaveVmp"/>
+       <MenuItem Header="VMD Camera Parent (.vcp)" Click="SaveVcp"/>
+      </MenuItem>
+     </MenuItem>
+     <MenuItem Header="表示">
+      <MenuItem Header="ログを開く" Click="ShowLog"/>
+      <MenuItem Header="設定フォルダを開く" Click="OpenSettings"/>
+     </MenuItem>
+     <MenuItem Header="UI">
+      <MenuItem Header="UIスケール" Click="ShowUiScale"/>
+      <MenuItem x:Name="HighlightMenu" Header="ハイライトスタイル">
+       <MenuItem Header="Default" Tag="default" ToggleType="Radio" GroupName="HighlightStyle" Click="HighlightMenuClick"/>
+       <MenuItem Header="Inverse" Tag="inverse" ToggleType="Radio" GroupName="HighlightStyle" Click="HighlightMenuClick"/>
+       <MenuItem Header="Yellow Marker" Tag="yellow" ToggleType="Radio" GroupName="HighlightStyle" Click="HighlightMenuClick"/>
+      </MenuItem>
+     </MenuItem>
+     <!-- コードページの項目は CodePages 表を単一のソースにするため InitializeSettings で生成する。 -->
+     <MenuItem x:Name="CodePageMenu" Header="コードページ"/>
+     <MenuItem x:Name="LanguageMenu" Header="言語">
+      <MenuItem Header="日本語" Tag="ja" ToggleType="Radio" GroupName="AppLanguage" Click="LanguageMenuClick"/>
+      <MenuItem Header="English" Tag="en" ToggleType="Radio" GroupName="AppLanguage" Click="LanguageMenuClick"/>
+      <MenuItem Header="简体中文" Tag="zh-CN" ToggleType="Radio" GroupName="AppLanguage" Click="LanguageMenuClick"/>
+     </MenuItem>
+     <MenuItem Header="情報">
+      <MenuItem Header="Pmm File Manager について" Click="ShowAbout"/>
+     </MenuItem>
+    </Menu>
+    <ProgressBar x:Name="Progress" Grid.Column="2" Width="400" MinHeight="0" HorizontalAlignment="Right" VerticalAlignment="Stretch" Minimum="0" Maximum="100" Value="0" IsIndeterminate="True" IsVisible="False" ShowProgressText="False" CornerRadius="0" Foreground="#4CA3C7" Background="#3A3A3A"/>
+   </Grid>
+  </Border>
+  <LayoutTransformControl x:Name="UiScaleHost" Grid.Row="1">
+  <Grid ColumnDefinitions="Auto,*">
+   <Border x:Name="Sidebar" Width="188" ClipToBounds="True" Background="#202020" BorderBrush="#3A3A3A" BorderThickness="0,0,1,0">
+    <Grid RowDefinitions="40,*,Auto">
+     <Button Grid.Row="0" Classes="navToggle" Click="ToggleSidebar" ToolTip.Tip="Toggle Menu">
+      <!-- ハンバーガー3本線 ⇔ ✕。SidebarOpen=true が既定なので初期状態は open (✕)。 -->
+      <Grid Width="40" HorizontalAlignment="Left">
+       <Grid x:Name="SidebarToggleIcon" Classes="open" Width="16" Height="16" HorizontalAlignment="Center">
+        <!-- リファレンス (index_btn07_05.html) と同じく、3本をレイアウト位置に置く。
+             上/中央/下 = CSS の top:0 / 6 / 12 に対応 (箱14高・帯2高なので中心は y=1 / 7 / 13)。
+             ハンバーガー状態は変形ゼロ。レイアウト位置にはピクセル丸めが効くので鮮明に出る。
+             X 状態のときだけ RenderTransform を掛ける。
+             TransformGroup は先頭の子から適用されるため、CSS の translateY() rotate()
+             (rotate が先に適用される) と一致させるには Rotate → Translate の順で並べる。 -->
+        <Border x:Name="ToggleBar1" Classes="toggleBar" VerticalAlignment="Top">
+         <Border.RenderTransform>
+          <TransformGroup>
+           <RotateTransform Angle="45"/>
+           <TranslateTransform Y="7"/>
+          </TransformGroup>
+         </Border.RenderTransform>
+        </Border>
+        <Border x:Name="ToggleBar2" Classes="toggleBar toggleBar2" VerticalAlignment="Center"/>
+        <Border x:Name="ToggleBar3" Classes="toggleBar" VerticalAlignment="Bottom">
+         <Border.RenderTransform>
+          <TransformGroup>
+           <RotateTransform Angle="-45"/>
+           <TranslateTransform Y="-7"/>
+          </TransformGroup>
+         </Border.RenderTransform>
+        </Border>
+       </Grid>
+      </Grid>
+     </Button>
+     <StackPanel Grid.Row="1" Spacing="0">
+      <Button x:Name="PmmButton" Classes="nav active" Tag="0" Click="SwitchPage" ToolTip.Tip="File Path"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="PmmNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="PmmNavLabel" Grid.Column="1" Classes="navLabel" Text="ファイルパス" VerticalAlignment="Center"/></Grid></Button>
+      <Button x:Name="ValidateButton" Classes="nav" Tag="3" Click="SwitchPage" ToolTip.Tip="Validation"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="ValidateNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="ValidateNavLabel" Grid.Column="1" Classes="navLabel" Text="検証" VerticalAlignment="Center"/></Grid></Button>
+      <Button x:Name="ModelOperationsButton" Classes="nav" Tag="8" Click="SwitchPage" ToolTip.Tip="Duplicate/Transplant"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="ModelOperationsNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="ModelOperationsNavLabel" Grid.Column="1" Classes="navLabel" Text="複製/移植" VerticalAlignment="Center"/></Grid></Button>
+      <Button x:Name="VmpButton" Classes="nav" Tag="2" Click="SwitchPage" ToolTip.Tip="Model Parent"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="VmpNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="VmpNavLabel" Grid.Column="1" Classes="navLabel" Text="モデル外部親" VerticalAlignment="Center"/></Grid></Button>
+      <Button x:Name="VcpButton" Classes="nav" Tag="1" Click="SwitchPage" ToolTip.Tip="Camera Parent"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="VcpNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="VcpNavLabel" Grid.Column="1" Classes="navLabel" Text="カメラ外部親" VerticalAlignment="Center"/></Grid></Button>
+      <Button x:Name="ExtractVmdButton" Classes="nav" Tag="4" Click="SwitchPage" ToolTip.Tip="Extract VMD"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="ExtractVmdNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="ExtractVmdNavLabel" Grid.Column="1" Classes="navLabel" Text="VMD抽出" VerticalAlignment="Center"/></Grid></Button>
+      <Border Classes="navGroupSeparator"/>
+      <Button x:Name="CollectFilesButton" Classes="nav" Tag="5" Click="SwitchPage" ToolTip.Tip="Collect Resources"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="CollectFilesNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="CollectFilesNavLabel" Grid.Column="1" Classes="navLabel" Text="リソース収集" VerticalAlignment="Center"/></Grid></Button>
+      <Border Classes="navGroupSeparator"/>
+      <Button x:Name="ReplaceFolderButton" Classes="nav" Tag="6" Click="SwitchPage" ToolTip.Tip="Relink Path"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="ReplaceFolderNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="ReplaceFolderNavLabel" Grid.Column="1" Classes="navLabel" Text="パス再リンク" VerticalAlignment="Center"/></Grid></Button>
+     </StackPanel>
+     <Button x:Name="SettingsButton" Grid.Row="2" Classes="nav" Tag="7" Click="SwitchPage" ToolTip.Tip="Settings"><Grid ColumnDefinitions="40,*"><PathIcon HorizontalAlignment="Center" x:Name="SettingsNavIcon" Classes="navIcon" Width="16" Height="16"/><TextBlock x:Name="SettingsNavLabel" Grid.Column="1" Classes="navLabel" Text="設定" VerticalAlignment="Center"/></Grid></Button>
+    </Grid>
+   </Border>
+   <Carousel x:Name="Pages" Grid.Column="1" SelectedIndex="0" Background="#202020">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="3">
+     <StackPanel Spacing="4"/>
+     <Border Grid.Row="1" Classes="surface" Padding="12" Margin="0,0,0,3">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="56,*,90">
+       <TextBlock Text="検索" Classes="label"/><TextBox x:Name="SearchText" Grid.Column="1" PlaceholderText="置換対象文字を入力"/><Button Grid.Column="2" Classes="control" Content="検索" Click="SearchRows" HorizontalAlignment="Stretch" Margin="10,0,0,0"/>
+       <TextBlock Grid.Row="1" Text="置換" Classes="label" Margin="0,5,0,0"/><TextBox x:Name="ReplaceText" Grid.Row="1" Grid.Column="1" PlaceholderText="置換後の文字を入力" Margin="0,5,0,0"/><Button Grid.Row="1" Grid.Column="2" Classes="control" Content="置換" Click="ReplaceRows" HorizontalAlignment="Stretch" Margin="10,5,0,0"/>
+      </Grid>
+     </Border>
+     <Border Grid.Row="2" Classes="surface" ClipToBounds="True" Padding="0" Margin="0">
+      <Grid>
+       <TabControl x:Name="PmmTabs" Padding="0" Margin="0">
+         <TabItem Header="モデル"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="50,Auto,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border x:Name="ModelNameHeader" Grid.Column="1" Width="150" BorderBrush="#505050" BorderThickness="0,0,0,1"><TextBlock Text="Item" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="1,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border><Thumb Grid.Column="2" Classes="columnGrip" Tag="path" HorizontalAlignment="Left" DragDelta="ColumnGripDragDelta"/></Grid><ListBox x:Name="ModelList" Classes="alignedTable rowStd" Grid.Row="1" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathRow"><Grid ColumnDefinitions="50,Auto,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Width="{Binding NameWidth}" Classes="cellB" BorderThickness="0"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border><TextBox Grid.Column="2" Text="{Binding Path}" Tag="{Binding}" SelectionStart="{Binding HighlightStart, Mode=OneWay}" SelectionEnd="{Binding HighlightEnd, Mode=OneWay}" IsInactiveSelectionHighlightEnabled="True" BorderBrush="#505050" BorderThickness="1,0,0,0" Classes="cellB highlightCell" DragDrop.AllowDrop="True" DragDrop.DragOver="PathDragOver" DragDrop.DragLeave="PathDragLeave" DragDrop.Drop="PathDrop"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem>
+         <TabItem Header="アクセサリ"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="50,Auto,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border x:Name="AccessoryNameHeader" Grid.Column="1" Width="150" BorderBrush="#505050" BorderThickness="0,0,0,1"><TextBlock Text="Item" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="1,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border><Thumb Grid.Column="2" Classes="columnGrip" Tag="path" HorizontalAlignment="Left" DragDelta="ColumnGripDragDelta"/></Grid><ListBox x:Name="AccessoryList" Classes="alignedTable rowStd" Grid.Row="1" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathRow"><Grid ColumnDefinitions="50,Auto,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Width="{Binding NameWidth}" Classes="cellB" BorderThickness="0"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border><TextBox Grid.Column="2" Text="{Binding Path}" Tag="{Binding}" SelectionStart="{Binding HighlightStart, Mode=OneWay}" SelectionEnd="{Binding HighlightEnd, Mode=OneWay}" IsInactiveSelectionHighlightEnabled="True" BorderBrush="#505050" BorderThickness="1,0,0,0" Classes="cellB highlightCell" DragDrop.AllowDrop="True" DragDrop.DragOver="PathDragOver" DragDrop.DragLeave="PathDragLeave" DragDrop.Drop="PathDrop"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem>
+         <TabItem Header="メディア"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="70,130,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Enable" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,0,1"><TextBlock Text="Item" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="1,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border></Grid><ListBox x:Name="MediaList" Classes="alignedTable rowStd" Grid.Row="1" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathRow"><Grid ColumnDefinitions="70,130,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><ToggleSwitch IsChecked="{Binding Enabled}" OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="0" Padding="0" Margin="0,0,-12,0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border><Border Grid.Column="1" Classes="cellB" BorderThickness="0"><TextBlock Text="{Binding Name}" Classes="label" Margin="10,0"/></Border><TextBox Grid.Column="2" Text="{Binding Path}" Tag="{Binding}" SelectionStart="{Binding HighlightStart, Mode=OneWay}" SelectionEnd="{Binding HighlightEnd, Mode=OneWay}" IsInactiveSelectionHighlightEnabled="True" BorderBrush="#505050" BorderThickness="1,0,0,0" Classes="cellB highlightCell" DragDrop.AllowDrop="True" DragDrop.DragOver="PathDragOver" DragDrop.DragLeave="PathDragLeave" DragDrop.Drop="PathDrop"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem>
+         <TabItem Header="エフェクト" IsVisible="False">
+          <Grid RowDefinitions="Auto,Auto,*" Margin="0">
+           <Grid><ComboBox x:Name="EmmTabs" Width="300" MinWidth="300" MaxWidth="300" HorizontalAlignment="Left" PlaceholderText="セクションを選択" Margin="0,3" SelectionChanged="EmmTabChanged"><ComboBox.ItemTemplate><DataTemplate x:DataType="local:EmmTab"><TextBlock Text="{Binding Header}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Classes="tableHeader"><Border x:Name="EmmKeyHeader" Width="150" BorderBrush="#505050" BorderThickness="0,0,0,1"><TextBlock Text="Item" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="1,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border><Thumb Grid.Column="1" Classes="columnGrip" Tag="emm" HorizontalAlignment="Left" DragDelta="ColumnGripDragDelta"/></Grid>
+           <ListBox x:Name="EmmRowsList" Classes="alignedTable rowStd" Grid.Row="2" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:EmmRow"><Grid ColumnDefinitions="Auto,*"><Border Width="{Binding KeyWidth}" Classes="cellA" BorderThickness="0"><TextBox Text="{Binding Key}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="10,0" Classes="highlightCell" SelectionStart="{Binding KeyHighlightStart, Mode=OneWay}" SelectionEnd="{Binding KeyHighlightEnd, Mode=OneWay}" IsInactiveSelectionHighlightEnabled="True"/></Border><TextBox Grid.Column="1" Text="{Binding Value}" Tag="{Binding}" SelectionStart="{Binding ValueHighlightStart, Mode=OneWay}" SelectionEnd="{Binding ValueHighlightEnd, Mode=OneWay}" IsInactiveSelectionHighlightEnabled="True" BorderBrush="#505050" BorderThickness="1,0,0,0" Classes="cellB highlightCell" DragDrop.AllowDrop="True" DragDrop.DragOver="EmmDragOver" DragDrop.DragLeave="EmmDragLeave" DragDrop.Drop="EmmDrop"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+          </Grid>
+         </TabItem>
+       </TabControl>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,10,0" Spacing="4">
+        <Button Classes="control" Click="ResetRows" Width="64" Padding="0" Content="リセット" HorizontalContentAlignment="Center"/>
+        <Button Classes="control" Click="ClearRows" Width="64" Padding="0" Content="消去" HorizontalContentAlignment="Center"/>
+        <Button Classes="control" Click="OpenSelectedRows" Width="40" ToolTip.Tip="Open in Explorer" AutomationProperties.Name="Open in Explorer"><PathIcon x:Name="ExplorerRowsIcon" Width="14" Height="14"/></Button>
+       </StackPanel>
+      </Grid>
+     </Border>
+    </Grid>
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="3">
+     <StackPanel Spacing="4"/>
+     <Border Grid.Row="1" Classes="surface" Padding="12" Margin="0,0,0,3"><Grid ColumnDefinitions="Auto,Auto"><TextBlock Text="[meta] reference" Foreground="#FFFFFF" FontSize="12" VerticalAlignment="Center"/><ComboBox x:Name="VcpReference" Grid.Column="1" HorizontalAlignment="Left" Width="90" Height="24" Margin="15,0,0,0" SelectedIndex="0" SelectionChanged="VcpReferenceChanged"><ComboBoxItem Content="idx"/><ComboBoxItem Content="name"/></ComboBox></Grid></Border>
+     <Border Grid.Row="2" Classes="surface" ClipToBounds="True" Padding="0" Margin="0">
+        <TabControl Padding="0" Margin="0"><TabItem Header="編集"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="72,*,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Frame" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Parent model" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Parent bone" Classes="label" Margin="10,0"/></Border></Grid><ListBox x:Name="VcpList" Classes="alignedTable rowStd" Grid.Row="1" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:ParentRow"><Grid ColumnDefinitions="72,*,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding FrameText}" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" Classes="cellB" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding ParentModel}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border><Border Grid.Column="2" Classes="cellB"><TextBlock Text="{Binding ParentBone}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem><TabItem Header="プレビュー"><TextBox x:Name="VcpPreview" IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono,Consolas,MS Gothic" Margin="10"/></TabItem><TabItem Header="一覧"><TextBox x:Name="VcpText" IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono,Consolas,MS Gothic" Margin="10"/></TabItem></TabControl>
+     </Border>
+     <Grid Grid.Row="3" ColumnDefinitions="3*,3*,1*,1*" Height="32" Margin="0,3,0,0" VerticalAlignment="Center" Background="#242424"><ComboBox x:Name="VcpBulkModel" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="32" FontSize="12" SelectionChanged="VcpBulkModelChanged"/><ComboBox x:Name="VcpBulkBone" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="32" FontSize="12" Margin="3,0,0,0"/><Button Grid.Column="2" Classes="control" Content="適用" Click="ApplyVcpBulk" VerticalAlignment="Center" Height="32" FontSize="12" Padding="0" Margin="3,0,0,0"/><Button Grid.Column="3" Classes="control" Content="取得" Click="GetVcpBulk" VerticalAlignment="Center" Height="32" FontSize="12" Padding="0" Margin="3,0,0,0"/></Grid>
+    </Grid>
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="3">
+     <StackPanel Spacing="4"/>
+     <Border Grid.Row="1" Classes="surface" Padding="12" Margin="0,0,0,3"><Grid ColumnDefinitions="Auto,*,Auto,Auto"><TextBlock Text="モデル" Classes="label" VerticalAlignment="Center"/><ComboBox x:Name="VmpModel" Grid.Column="1" HorizontalAlignment="Stretch" Height="24" FontSize="12" Margin="15,0,0,0" SelectionChanged="VmpModelChanged"/><TextBlock Grid.Column="2" Text="[meta] reference" Foreground="#FFFFFF" FontSize="12" VerticalAlignment="Center" Margin="15,0,0,0"/><ComboBox x:Name="VmpReference" Grid.Column="3" HorizontalAlignment="Left" Width="90" Height="24" Margin="15,0,0,0" SelectedIndex="0" SelectionChanged="VmpReferenceChanged"><ComboBoxItem Content="idx"/><ComboBoxItem Content="name"/></ComboBox></Grid></Border>
+     <Border Grid.Row="2" Classes="surface" ClipToBounds="True" Padding="0" Margin="0">
+        <TabControl Padding="0" Margin="0"><TabItem Header="編集"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="72,*,*,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Frame" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Child bone" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Parent model" Classes="label" Margin="10,0"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Parent bone" Classes="label" Margin="10,0"/></Border></Grid><ListBox x:Name="VmpList" Classes="alignedTable rowStd" Grid.Row="1" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:ParentRow"><Grid ColumnDefinitions="72,*,*,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding FrameText}" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" Classes="cellB" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding ChildBone}" VerticalAlignment="Center" Margin="10,0"/></Border><Border Grid.Column="2" Classes="cellB" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding ParentModel}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border><Border Grid.Column="3" Classes="cellB"><TextBlock Text="{Binding ParentBone}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem><TabItem Header="プレビュー"><TextBox x:Name="VmpPreview" IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono,Consolas,MS Gothic" Margin="10"/></TabItem><TabItem Header="一覧"><TextBox x:Name="VmpText" IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono,Consolas,MS Gothic" Margin="10"/></TabItem></TabControl>
+     </Border>
+     <Grid Grid.Row="3" ColumnDefinitions="3*,3*,1*,1*" Height="32" Margin="0,3,0,0" VerticalAlignment="Center" Background="#242424"><ComboBox x:Name="VmpBulkModel" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="32" FontSize="12" SelectionChanged="VmpBulkModelChanged"/><ComboBox x:Name="VmpBulkBone" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="32" FontSize="12" Margin="3,0,0,0"/><Button Grid.Column="2" Classes="control" Content="適用" Click="ApplyVmpBulk" VerticalAlignment="Center" Height="32" FontSize="12" Padding="0" Margin="3,0,0,0"/><Button Grid.Column="3" Classes="control" Content="取得" Click="GetVmpBulk" VerticalAlignment="Center" Height="32" FontSize="12" Padding="0" Margin="3,0,0,0"/></Grid>
+    </Grid>
+    <Grid Margin="3">
+     <Border Classes="surface" ClipToBounds="True">
+      <TabControl x:Name="ValidationTabs" Padding="0" Margin="0">
+         <TabItem Header="バイト数制限"><Grid ColumnDefinitions="220,*" Margin="0"><Border Background="#202020" CornerRadius="0" Margin="0,0,3,0"><ListBox x:Name="ValidateModels" Classes="validationModels" SelectionChanged="ValidationModelSelected" Margin="0"><ListBox.Styles><Style Selector="ListBoxItem" x:DataType="local:ValidationModelData"><Setter Property="Background" Value="{Binding SeverityBackground}"/></Style><Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style><Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/></Style><Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/></Style></ListBox.Styles><ListBox.ItemTemplate><DataTemplate x:DataType="local:ValidationModelData"><Border Padding="10,0" CornerRadius="0"><Grid><TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Grid></Border></DataTemplate></ListBox.ItemTemplate></ListBox></Border><Grid Grid.Column="1" RowDefinitions="Auto,*"><Grid ColumnDefinitions="114,*,100,100,50" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Type" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Name" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Byte" Classes="label" Margin="10,0"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Max Byte" Classes="label" Margin="10,0"/></Border><Border Grid.Column="4" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Status" Classes="label" Margin="10,0"/></Border></Grid><ListBox x:Name="ValidateDetails" Classes="alignedTable rowVal" Grid.Row="1"><ListBox.Styles><Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style><Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/></Style><Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/></Style></ListBox.Styles><ListBox.ItemTemplate><DataTemplate x:DataType="local:ValidationRow"><Grid ColumnDefinitions="114,*,100,100,50"><Border BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Type}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Name}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Bytes}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Limit}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="4" CornerRadius="0"><Path Data="{Binding StatusGeometry}" Fill="{Binding StatusBrush}" Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0.5,0,0"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></Grid></TabItem>
+         <TabItem Header="個数制限"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="160,*,100,100,50" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Type" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Name" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Count" Classes="label" Margin="10,0"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Max Count" Classes="label" Margin="10,0"/></Border><Border Grid.Column="4" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Status" Classes="label" Margin="10,0"/></Border></Grid><ListBox x:Name="ValidateCounts" Classes="alignedTable rowVal" Grid.Row="1"><ListBox.Styles><Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style><Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/></Style><Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/></Style></ListBox.Styles><ListBox.ItemTemplate><DataTemplate x:DataType="local:CountRow"><Grid ColumnDefinitions="160,*,100,100,50"><Border BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Type}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Name}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Count}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,0" CornerRadius="0"><TextBlock Text="{Binding Limit}" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="4" CornerRadius="0"><Path Data="{Binding StatusGeometry}" Fill="{Binding StatusBrush}" Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0.5,0,0"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem>
+        <TabItem Header="照合"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="50,*,50" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Status" Classes="label" HorizontalAlignment="Center"/></Border></Grid><ListBox x:Name="CheckList" Grid.Row="1" Classes="alignedTable pathCheck rowChk" Margin="0"><ListBox.Styles><Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style><Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/></Style><Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/></Style></ListBox.Styles><ListBox.ItemTemplate><DataTemplate x:DataType="local:CheckRow"><Grid ColumnDefinitions="50,*,50" RowDefinitions="Auto,Auto"><Border Grid.RowSpan="2" Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="pathPmm" Padding="0,1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="{Binding PmmPath}" Foreground="#E2B78F" VerticalAlignment="Center" Margin="10,0"/></Border><Border Grid.Row="1" Grid.Column="1" Classes="pathEmm" Padding="0,1" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding EmmPath}" Foreground="#9BC9E8" VerticalAlignment="Center" Margin="10,0"/></Border><Path Grid.RowSpan="2" Grid.Column="2" Data="{Binding StatusGeometry}" Fill="{Binding StatusBrush}" Stretch="Uniform" Width="17" Height="17" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0.5,0,0"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem>
+        <TabItem Header="ファイルパス検証"><Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="50,90,*,100,100,50,50" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Type" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Name" Classes="label" Margin="10,0"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Byte" Classes="label" Margin="10,0"/></Border><Border Grid.Column="4" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Max Byte" Classes="label" Margin="10,0"/></Border><Border Grid.Column="5" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Encoding" Classes="label" HorizontalAlignment="Center"/></Border><Border Grid.Column="6" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Exists" Classes="label" HorizontalAlignment="Center"/></Border></Grid><ListBox x:Name="PathCheckList" Grid.Row="1" Classes="alignedTable pathCheck rowVal" Margin="0"><ListBox.Styles><Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style><Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/></Style><Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/></Style></ListBox.Styles><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathCheckRow"><Grid ColumnDefinitions="50,90,*,100,100,50,50"><Border BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Id}" Classes="idCell"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBox Text="{Binding Type}" IsReadOnly="True" IsHitTestVisible="False" Background="Transparent" BorderThickness="0" Padding="0" VerticalContentAlignment="Center" VerticalAlignment="Center" Margin="10,2"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,2" TextTrimming="CharacterEllipsis"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding BytesText}" VerticalAlignment="Center" Margin="10,2"/></Border><Border Grid.Column="4" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding MaxBytesText}" VerticalAlignment="Center" Margin="10,2"/></Border><Border Grid.Column="5" BorderBrush="#505050" BorderThickness="0,0,1,0"><Path Data="{Binding EncodingGeometry}" Fill="{Binding EncodingBrush}" Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0.5,0,0"/></Border><Border Grid.Column="6" BorderBrush="#505050" BorderThickness="0,0,1,0"><Path Data="{Binding ExistsGeometry}" Fill="{Binding ExistsBrush}" Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0.5,0,0"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></TabItem>
+      </TabControl>
+     </Border>
+    </Grid>
+    <Grid RowDefinitions="Auto,*" Margin="3">
+     <Border Classes="surface" Padding="12" Margin="0,0,0,3">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+       <TextBlock Text="保存先" Classes="label" VerticalAlignment="Center" Margin="0,0,12,0"/>
+       <TextBox x:Name="VmdOutputPathBox" Grid.Column="1" IsReadOnly="True"/>
+       <Button Grid.Column="2" Classes="control" Click="SelectVmdOutput" Width="40" Margin="10,0,0,0" ToolTip.Tip="Select Folder" AutomationProperties.Name="Select Folder"><PathIcon x:Name="VmdOutputPickerIcon" Width="18" Height="18"/></Button>
+      </Grid>
+     </Border>
+     <Grid Grid.Row="1" ColumnDefinitions="*,300">
+      <Border Classes="surface" ClipToBounds="True" Padding="0" Margin="0,0,3,0">
+       <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="50,*,90,90" Classes="tableHeader"><Border BorderBrush="#5A5A5A" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#5A5A5A" BorderThickness="0,0,1,1"><TextBlock Text="Model name" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#5A5A5A" BorderThickness="0,0,1,1"><TextBlock Text="Bone Keys" Classes="label" HorizontalAlignment="Center"/></Border><Border Grid.Column="3" BorderBrush="#5A5A5A" BorderThickness="0,0,1,1"><TextBlock Text="Morph Keys" Classes="label" HorizontalAlignment="Center"/></Border></Grid>
+        <ListBox x:Name="VmdModelList" Classes="alignedTable rowStd" Grid.Row="1" SelectionMode="Multiple" SelectionChanged="VmdSelectionChanged" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:VmdModelRow"><Grid ColumnDefinitions="50,*,90,90"><Border Classes="cellA"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="cellB"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/></Border><Border Grid.Column="2" Classes="cellB"><TextBlock Text="{Binding BoneKeysText}" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border><Border Grid.Column="3" Classes="cellB"><TextBlock Text="{Binding MorphKeysText}" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+       </Grid>
+      </Border>
+      <Border Grid.Column="1" Classes="surface" Padding="18">
+       <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+        <TextBlock Text="抽出対象" Classes="section" Margin="0,0,0,12"/>
+        <TextBlock Grid.Row="1" Text="選択モデル" Classes="label"/>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Height="40"><TextBlock Text="ボーン" VerticalAlignment="Center"/><ToggleSwitch x:Name="VmdMotion" Grid.Column="1" OnContent="" OffContent="" IsCheckedChanged="VmdOptionChanged"/></Grid>
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Height="40"><TextBlock Text="モーフ" VerticalAlignment="Center"/><ToggleSwitch x:Name="VmdMorph" Grid.Column="1" OnContent="" OffContent="" IsCheckedChanged="VmdOptionChanged"/></Grid>
+        <StackPanel Grid.Row="4" Spacing="8" Margin="0,14,0,0"><TextBlock Text="プロジェクト" Classes="label"/><Grid ColumnDefinitions="*,Auto" Height="40"><TextBlock Text="カメラ" VerticalAlignment="Center"/><ToggleSwitch x:Name="VmdCamera" Grid.Column="1" OnContent="" OffContent="" IsCheckedChanged="VmdOptionChanged"/></Grid><Button x:Name="VmdExtractButton" Classes="control primary" Content="VMD抽出" Click="ExtractVmd" IsEnabled="False" HorizontalAlignment="Stretch"/></StackPanel>
+       </Grid>
+      </Border>
+     </Grid>
+    </Grid>
+    <Grid RowDefinitions="*,Auto" Margin="3">
+     <Border Classes="surface" ClipToBounds="True">
+      <TabControl Padding="0" Margin="0">
+       <TabItem Header="リソース収集">
+        <Grid RowDefinitions="Auto,*" Margin="0">
+         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="150,*,Auto" Margin="12,12,12,12">
+          <TextBlock Text="MMD実行ファイル" Classes="label" VerticalAlignment="Center"/>
+          <TextBox x:Name="MmdExecutablePathBox" Grid.Column="1" LostFocus="CollectMmdPathChanged"/>
+           <Button Grid.Column="2" Classes="control" Click="SelectMmdExecutable" Tag="collect" Width="40" Margin="10,0,0,0" ToolTip.Tip="Select File" AutomationProperties.Name="Select File"><PathIcon x:Name="CollectExecutablePickerIcon" Width="18" Height="18"/></Button>
+           <TextBlock Grid.Row="1" Text="出力先フォルダ" Classes="label" VerticalAlignment="Center" Margin="0,5,0,0"/>
+          <TextBox x:Name="CollectOutputPathBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Margin="0,5,0,0"/>
+          <Button Grid.Row="1" Grid.Column="2" Classes="control" Click="SelectCollectOutput" Width="40" Margin="10,5,0,0" ToolTip.Tip="Select Folder" AutomationProperties.Name="Select Folder"><PathIcon x:Name="CollectOutputPickerIcon" Width="18" Height="18"/></Button>
+         </Grid>
+         <Grid Grid.Row="1" RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="130,2*,2*,90" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Type" Classes="label" Margin="10,0"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Source" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Collected path" Classes="label" Margin="10,0"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Status" Classes="label" HorizontalAlignment="Center"/></Border></Grid>
+          <ListBox x:Name="CollectFilesList" Grid.Row="1" Classes="alignedTable rowStd"><ListBox.Styles><Style Selector="ListBoxItem" x:DataType="local:CollectRow"><Setter Property="Background" Value="{Binding SeverityBackground}"/></Style><Style Selector="ListBoxItem:pointerover"><Setter Property="Background" Value="#2D2D2D"/></Style><Style Selector="ListBoxItem:selected"><Setter Property="Background" Value="#174A6A"/></Style><Style Selector="ListBoxItem:selected:pointerover"><Setter Property="Background" Value="#174A6A"/></Style></ListBox.Styles><ListBox.ItemTemplate><DataTemplate x:DataType="local:CollectRow"><Grid ColumnDefinitions="130,2*,2*,90"><Border BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Type}" Margin="10,2" VerticalAlignment="Center"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Source}" Margin="10,2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Destination}" Margin="10,2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border><Border Grid.Column="3"><Path Data="{Binding StatusGeometry}" Fill="{Binding StatusBrush}" Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+         </Grid>
+        </Grid>
+       </TabItem>
+       <TabItem Header="詳細設定">
+        <Grid Margin="18">
+         <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="既存ファイルを上書き" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="CollectOverwriteExisting" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="冗長な単一階層を縮約" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="CollectCollapseRedundantFolders" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="PMD形式のモデルを収集" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="CollectCollectPmd" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+         </StackPanel>
+        </Grid>
+       </TabItem>
+      </TabControl>
+     </Border>
+     <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,3,0,0"><Button x:Name="CollectAnalyzeButton" Classes="control" Content="解析" Click="AnalyzeCollectFiles" HorizontalAlignment="Stretch" IsEnabled="False"/><Button x:Name="CollectFilesRunButton" Grid.Column="1" Classes="control primary" Content="リソース収集" Click="CollectFiles" HorizontalAlignment="Stretch" Margin="5,0,0,0" IsEnabled="False"/></Grid>
+    </Grid>
+    <Grid RowDefinitions="Auto,*,Auto" Margin="3">
+     <Border Classes="surface" Padding="12" Margin="0,0,0,3">
+      <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="150,*,Auto">
+       <TextBlock Text="MMD実行ファイル" Classes="label" VerticalAlignment="Center"/>
+       <TextBox x:Name="RelinkMmdExecutablePathBox" Grid.Column="1" LostFocus="RelinkMmdPathChanged"/>
+        <Button Grid.Column="2" Classes="control" Click="SelectMmdExecutable" Tag="relink" Width="40" Margin="10,0,0,0" ToolTip.Tip="Select File" AutomationProperties.Name="Select File"><PathIcon x:Name="RelinkExecutablePickerIcon" Width="18" Height="18"/></Button>
+       <TextBlock Grid.Row="1" Text="置換元フォルダ" Classes="label" VerticalAlignment="Center" Margin="0,5,0,0"/>
+        <TextBox x:Name="ReplaceSourceFolderBox" Grid.Row="1" Grid.Column="1" Margin="0,5,0,0" LostFocus="ReplaceSourceFolderChanged"/>
+       <Button Grid.Row="1" Grid.Column="2" Classes="control" Click="SelectReplaceSourceFolder" Width="40" Margin="10,5,0,0" ToolTip.Tip="Select Folder" AutomationProperties.Name="Select Folder"><PathIcon x:Name="ReplaceSourcePickerIcon" Width="18" Height="18"/></Button>
+       <TextBlock Grid.Row="2" Text="置換先フォルダ" Classes="label" VerticalAlignment="Center" Margin="0,5,0,0"/>
+        <TextBox x:Name="ReplaceDestinationFolderBox" Grid.Row="2" Grid.Column="1" Margin="0,5,0,0" LostFocus="ReplaceDestinationFolderChanged" TextChanged="ReplaceDestinationTextChanged"/>
+       <Button Grid.Row="2" Grid.Column="2" Classes="control" Click="SelectReplaceDestinationFolder" Width="40" Margin="10,5,0,0" ToolTip.Tip="Select Folder" AutomationProperties.Name="Select Folder"><PathIcon x:Name="ReplaceDestinationPickerIcon" Width="18" Height="18"/></Button>
+      </Grid>
+     </Border>
+     <Border Grid.Row="1" Classes="surface" ClipToBounds="True">
+      <TabControl Padding="0" Margin="0">
+       <TabItem Header="置換前">
+        <Grid RowDefinitions="Auto,*">
+         <Grid ColumnDefinitions="50,60,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="No." Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="File" Classes="label" HorizontalAlignment="Center"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border></Grid>
+         <ListBox x:Name="RelinkPreviewList" Classes="alignedTable rowStd" Grid.Row="1"><ListBox.ItemTemplate><DataTemplate x:DataType="local:RelinkRow"><Grid ColumnDefinitions="50,60,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Id}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="cellB" BorderThickness="0"><TextBlock Text="{Binding Type}" Tag="NoTranslate" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><Border Grid.Column="2" Classes="cellB" BorderBrush="#505050" BorderThickness="1,0,0,0"><TextBlock Text="{Binding Path}" Foreground="#FFFFFF" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+        </Grid>
+       </TabItem>
+       <TabItem Header="置換後">
+        <Grid RowDefinitions="Auto,*">
+         <Grid ColumnDefinitions="50,60,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="No." Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="File" Classes="label" HorizontalAlignment="Center"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="File path" Classes="label" Margin="10,0"/></Border></Grid>
+         <ListBox x:Name="RelinkPreviewDestList" Classes="alignedTable rowStd" Grid.Row="1"><ListBox.ItemTemplate><DataTemplate x:DataType="local:RelinkRow"><Grid ColumnDefinitions="50,60,*"><Border Classes="cellA" BorderBrush="#505050" BorderThickness="0,0,1,0"><TextBlock Text="{Binding Id}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="cellB" BorderThickness="0"><TextBlock Text="{Binding Type}" Tag="NoTranslate" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><Border Grid.Column="2" Classes="cellB" BorderBrush="#505050" BorderThickness="1,0,0,0"><TextBlock Text="{Binding Path}" Foreground="#FFFFFF" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+        </Grid>
+       </TabItem>
+      </TabControl>
+     </Border>
+      <Button x:Name="ReplaceFolderRunButton" Grid.Row="2" Classes="control primary" Content="パス再リンク" Click="ReplaceFolderPaths" HorizontalAlignment="Stretch" Margin="0,3,0,0" IsEnabled="False"/>
+    </Grid>
+     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+     <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="3" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="4"/>
+      <!-- コードページ / 言語 はメニューバーの「設定」に移動した。 -->
+      <Border Grid.Row="3" Classes="surface" Padding="18" Margin="0,0,0,3">
+       <StackPanel Spacing="12">
+        <TextBlock Text="最適化" Classes="section" Margin="0,0,0,4"/>
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="冗長キー削除" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="RemoveRedundantKeys" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="オーバーフロー修正" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="RepairOverflow" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="物理OFF" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="DisablePhysics" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+       </StackPanel>
+      </Border>
+      <Border Grid.Row="4" Classes="surface" Padding="18">
+       <StackPanel Spacing="12">
+        <TextBlock Text="保存設定" Classes="section" Margin="0,0,0,4"/>
+         <Grid ColumnDefinitions="*,Auto"><TextBlock Text="保存先を同階層に固定" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="SaveSameFolder" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="プリセット保存" Classes="label" TextWrapping="Wrap" VerticalAlignment="Center"/><ToggleSwitch x:Name="PresetSaveEnabled" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" HorizontalAlignment="Right" IsCheckedChanged="SettingsChanged"/></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Text="プリセット" Classes="label"/><TextBox x:Name="Preset" Grid.Column="1" TextChanged="SettingsChanged"/></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Text="コマンド一覧" Classes="label"/><WrapPanel Grid.Column="1"><Button Classes="control" Content="[projectName]" Tag="[projectName]" Click="InsertPresetCommand" Margin="0,0,3,3"/><Button Classes="control" Content="[dateYear]" Tag="[dateYear]" Click="InsertPresetCommand" Margin="0,0,3,3"/><Button Classes="control" Content="[dateMonth]" Tag="[dateMonth]" Click="InsertPresetCommand" Margin="0,0,3,3"/><Button Classes="control" Content="[dateDay]" Tag="[dateDay]" Click="InsertPresetCommand" Margin="0,0,3,3"/><Button Classes="control" Content="[timeHour]" Tag="[timeHour]" Click="InsertPresetCommand" Margin="0,0,3,3"/><Button Classes="control" Content="[timeMins]" Tag="[timeMins]" Click="InsertPresetCommand" Margin="0,0,3,3"/><Button Classes="control" Content="[timeSecs]" Tag="[timeSecs]" Click="InsertPresetCommand" Margin="0,0,3,3"/></WrapPanel></Grid>
+       </StackPanel>
+      </Border>
+     </Grid>
+    </ScrollViewer>
+    <Grid RowDefinitions="*,Auto" Margin="3">
+     <Border Classes="surface" ClipToBounds="True">
+     <TabControl x:Name="OperationTabs" Padding="0" Margin="0" SelectionChanged="OperationTabsSelectionChanged">
+      <TabItem Header="複製">
+       <Grid RowDefinitions="Auto,*" Margin="0"><Grid ColumnDefinitions="60,130,150,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Type" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Origin" Classes="label" Margin="10,0"/></Border><Border Grid.Column="3" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Item" Classes="label" Margin="10,0"/></Border></Grid><ListBox x:Name="OperationList" Grid.Row="1" Classes="alignedTable rowStd" SelectionMode="Multiple" PointerPressed="SelectionDragStarted" PointerMoved="SelectionDragMoved" PointerReleased="SelectionDragEnded"><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathRow"><Grid ColumnDefinitions="60,130,150,*"><Border Classes="cellA"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="cellB"><TextBlock Text="{Binding Type}" Tag="NoTranslate" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="2" Classes="cellB"><TextBlock Text="{Binding Origin}" Tag="NoTranslate" Margin="10,0" VerticalAlignment="Center"/></Border><Border Grid.Column="3" Classes="cellB"><TextBlock Text="{Binding Name}" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid>
+      </TabItem>
+      <TabItem Header="モデル移植">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+         <Grid RowDefinitions="34,6,*" Margin="0">
+          <Border Background="#343434" BorderBrush="#505050" BorderThickness="0,0,0,1"><TextBlock Text="現在のプロジェクト（移植先）" Classes="label" FontSize="14" Margin="10,0"/></Border>
+          <Border Grid.Row="2" Classes="surface" ClipToBounds="True" Padding="0" Margin="0">
+           <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="50,130,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Origin" Classes="label" Margin="10,0"/></Border><Border Grid.Column="2" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Model" Classes="label" Margin="10,0"/></Border></Grid>
+            <ListBox x:Name="RenderOrderList" Grid.Row="1" SelectionMode="Single" SelectionChanged="RenderOrderSelectionChanged" Classes="alignedTable rowStd"><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathRow"><Grid ColumnDefinitions="50,130,*" Height="34"><Border Classes="cellA"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="cellB" Padding="10,0"><TextBlock Text="{Binding Origin}" Tag="NoTranslate" VerticalAlignment="Center"/></Border><Border Grid.Column="2" Classes="cellB" Padding="10,0"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+           </Grid>
+          </Border>
+         </Grid>
+         <Grid Grid.Column="1" RowDefinitions="34,Auto,*" Margin="0">
+          <Border Background="#343434" BorderBrush="#505050" BorderThickness="0,0,0,1"><TextBlock Text="移植元のプロジェクト" Classes="label" FontSize="14" Margin="10,0"/></Border>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,6,0,6"><TextBox x:Name="SceneSourcePathBox" IsReadOnly="True" IsTabStop="False" PlaceholderText="Project File (.pmm)"/><Button Grid.Column="1" Classes="control" Click="SelectSceneSource" Width="40" Margin="6,0,0,0" ToolTip.Tip="Select PMM" AutomationProperties.Name="Select PMM"><PathIcon x:Name="SceneSourcePickerIcon" Width="18" Height="18"/></Button></Grid>
+          <Border Grid.Row="2" Classes="surface" ClipToBounds="True" Padding="0" Margin="0">
+           <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="50,*" Classes="tableHeader"><Border BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="ID" Classes="label idHeader"/></Border><Border Grid.Column="1" BorderBrush="#505050" BorderThickness="0,0,1,1"><TextBlock Text="Model" Classes="label" Margin="10,0"/></Border></Grid>
+            <ListBox x:Name="SceneImportList" Grid.Row="1" SelectionMode="Multiple" Classes="alignedTable rowStd"><ListBox.ItemTemplate><DataTemplate x:DataType="local:PathRow"><Grid ColumnDefinitions="50,*" Height="34"><Border Classes="cellA"><TextBlock Text="{Binding Key}" Classes="idCell"/></Border><Border Grid.Column="1" Classes="cellB" Padding="10,0"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Border></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+           </Grid>
+          </Border>
+         </Grid>
+        </Grid>
+      </TabItem>
+     </TabControl>
+     </Border>
+     <Grid x:Name="DuplicateButtonBar" Grid.Row="1" ColumnDefinitions="*,*" Margin="0,3,0,0"><Button Classes="control primary" Content="複製" Click="DuplicateModels" HorizontalAlignment="Stretch"/><Button Grid.Column="1" Classes="control" Content="削除" Click="DeleteModels" Tag="operation" HorizontalAlignment="Stretch" Margin="5,0,0,0"/></Grid>
+     <Grid x:Name="ImportButtonBar" Grid.Row="1" ColumnDefinitions="*,*" Margin="0,3,0,0" IsVisible="False"><Button Classes="control primary" Content="移植" Click="ImportSceneModels" HorizontalAlignment="Stretch"/><Button Grid.Column="1" Classes="control" Content="削除" Click="DeleteModels" Tag="render" HorizontalAlignment="Stretch" Margin="5,0,0,0"/></Grid>
+    </Grid>
+   </Carousel>
+  </Grid>
+  </LayoutTransformControl>
+ <Border x:Name="PmmDropOverlay" Grid.RowSpan="2" Background="#40FFFFFF" IsVisible="False" IsHitTestVisible="False"/>
+ <Border x:Name="LoadingOverlay" Grid.RowSpan="2" Background="#40FFFFFF" IsVisible="False" IsHitTestVisible="True">
+  <Ellipse x:Name="LoadingSpinner" Width="48" Height="48" Stroke="#60CDFF" StrokeThickness="5" StrokeDashArray="1.2,2.8" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="50%,50%"/>
+ </Border>
+  <StackPanel x:Name="ToastHost" Grid.RowSpan="2" Width="380" Spacing="8" Margin="0,16,16,16" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+  <Border x:Name="DialogOverlay" Grid.RowSpan="2" Background="#A6000000" IsVisible="False">
+   <Border Width="480" MaxWidth="480" Padding="24" Background="#242424" BorderBrush="#484848" BorderThickness="1" CornerRadius="8" BoxShadow="0 18 48 0 #80000000" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Grid RowDefinitions="Auto,Auto,Auto">
+     <TextBlock x:Name="DialogTitle" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+     <TextBlock x:Name="DialogMessage" Grid.Row="1" Margin="0,10,0,22" Foreground="#FFFFFF" TextWrapping="Wrap" LineHeight="20"/>
+     <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button x:Name="DialogCancelButton" Content="キャンセル" Width="108" CornerRadius="6" Click="CancelConfirmation"/>
+      <Button x:Name="DialogAcceptButton" Classes="primary" Content="削除" Width="108" CornerRadius="6" Click="AcceptConfirmation"/>
+     </StackPanel>
+    </Grid>
+   </Border>
+  </Border>
+ </Grid>
+</Window>
+
