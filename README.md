@@ -43,8 +43,6 @@ Windows 11 64bit(x64)
 
 [MIT License](LICENSE)
 
+PMM仕様予想「pmm-editor」を公開したため、以降の開発はしません。
+
 使用している第三者のソフトウェアは [LICENSES/THIRD_PARTY_NOTICES.md](LICENSES/THIRD_PARTY_NOTICES.md) にあります。
-
-## 著作者
-
-hato
